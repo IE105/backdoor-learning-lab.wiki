@@ -16,12 +16,6 @@ Yêu cầu ban đầu: có quyền truy cập repository `backdoor-learning-lab`
 ---
 # Environment Setup
 
-**Backdoor Learning Lab · Developer & Experimental Environment Guide**
-
-Tài liệu này giúp thành viên thiết lập môi trường cho các thí nghiệm **Clean Baseline → Backdoor Attack → Defense → Evaluation**. Không cần cài mọi thứ ngay trong giai đoạn Literature Review; hãy chuẩn bị môi trường trước khi bắt đầu triển khai E0.
-
-## Bạn đang dùng hệ điều hành nào?
-
 **Chọn một hướng dẫn bên dưới.** Liên kết sẽ đưa bạn thẳng đến các lệnh phù hợp; không cần làm cả bốn phiên bản.
 
 | Hệ điều hành | Bắt đầu |
