@@ -66,5 +66,3 @@ Nghiên cứu cơ chế Backdoor Attack và đánh giá thực nghiệm tác đ�
 **Kỳ vọng:** Quy trình thực nghiệm có thể kiểm chứng; kết quả định lượng về hành vi backdoor, tham số poisoning và phòng thủ; thảo luận có căn cứ về giới hạn.
 
 **Giới hạn:** Một bài toán phân loại ảnh, một dataset và kiến trúc chính, tối thiểu một attack và một defense. Không suy rộng kết quả sang mọi loại mô hình, dữ liệu và threat model; không tiến hành tấn công hệ thống bên ngoài.
-
-Đóng góp kỳ vọng chỉ trở thành **kết quả thực tế** sau khi hoàn thành thí nghiệm và có bằng chứng.đầ
