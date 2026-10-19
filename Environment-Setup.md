@@ -34,12 +34,7 @@ Nếu chưa có Git:
 sudo dnf install git
 ```
 
-Clone repository (thay `OWNER` bằng tài khoản/tổ chức sở hữu repo):
-
-```bash
-git clone https://github.com/OWNER/backdoor-learning-lab.git
-cd backdoor-learning-lab
-```
+Clone repository
 
 ### 2.2. Windows 11 (PowerShell)
 
@@ -55,15 +50,7 @@ Nếu chưa có Git, cài từ [Git for Windows](https://git-scm.com/download/wi
 winget install --id Git.Git -e
 ```
 
-Sau khi cài, **đóng và mở lại PowerShell** trước khi thử lại `git --version`. Chọn thư mục làm việc phù hợp rồi clone:
-
-```powershell
-cd $HOME
-git clone https://github.com/OWNER/backdoor-learning-lab.git
-cd backdoor-learning-lab
-```
-
-> Nếu repo **private**, Git có thể yêu cầu đăng nhập và cấp quyền truy cập. Nếu đã clone rồi, chỉ cần `cd` vào thư mục hiện có; không clone lại. Nên tránh lưu dataset lớn trong thư mục đang đồng bộ OneDrive tự động.
+Sau khi cài, **đóng và mở lại PowerShell** trước khi thử lại `git --version`. Chọn thư mục làm việc phù hợp rồi clone repo 
 
 **Vì sao cần Git?** Nhóm cùng làm trên một nguồn code có lịch sử thay đổi. Git không tự lưu lại đầy đủ điều kiện thực nghiệm; việc đó còn cần config, run ID và logs.
 
