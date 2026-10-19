@@ -4,10 +4,6 @@
 **English title:** *An Experimental Study of Backdoor Attacks and Defenses in Deep Learning-Based Image Classification.*
 
 **Research type:** Literature Review + Experimental Reproduction and Evaluation  
-**Status:** **Cấu trúc đã chốt**; dữ liệu kết quả và lựa chọn kỹ thuật sẽ được bổ sung sau.  
-**Độ dài mục tiêu:** Khoảng 30–38 trang nội dung chính; điều chỉnh theo mẫu và yêu cầu thực tế của giảng viên.
-
-> **Nguyên tắc chính:** Vấn đề bảo mật → Câu hỏi nghiên cứu → Giả thuyết → Phương pháp → Thí nghiệm → Bằng chứng → Kết luận. Không viết kết quả hoặc kết luận như thể đã hoàn thành trước khi chạy thực nghiệm.
 
 ## Phần đầu — Hình thức học thuật
 
