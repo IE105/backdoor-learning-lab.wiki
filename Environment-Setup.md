@@ -1,8 +1,4 @@
 
-Trang này hướng dẫn chuẩn bị môi trường để triển khai **Clean Baseline → Backdoor Attack → Defense → Evaluation**. Mỗi bước giải thích **làm gì, tại sao cần và cách kiểm tra**. Các lệnh cho Fedora và Windows được ghi riêng để tránh nhầm cú pháp.
-
-**Không cần thực hiện toàn bộ khi nhóm còn làm Literature Review.** Có thể clone repository và chuẩn bị tài liệu trước; cài PyTorch khi chuẩn bị triển khai E0.
-
 ## 1. Mục tiêu và vai trò công cụ
 
 | Công cụ | Vai trò | Khi cần |
@@ -20,7 +16,7 @@ Sau setup, thành viên cần clone được repository, import được `torch`
 
 ## 2. Tải repository về máy
 
-### 2.1. Fedora Linux (Terminal)
+### 2.1. Linux (Terminal)
 
 Kiểm tra Git:
 
@@ -28,59 +24,85 @@ Kiểm tra Git:
 git --version
 ```
 
-Nếu chưa có Git:
+Nếu chưa có Git, dùng **một** lệnh phù hợp với bản phân phối:
 
 ```bash
+# Ubuntu / Debian
+sudo apt update && sudo apt install git
+
+# Fedora / RHEL (đã cấu hình dnf)
 sudo dnf install git
+
+# Arch Linux
+sudo pacman -S git
 ```
 
-Clone repository
+### 2.2. Windows (PowerShell)
 
-### 2.2. Windows 11 (PowerShell)
-
-Mở **Windows Terminal → PowerShell**, kiểm tra Git:
+Mở **Windows Terminal → PowerShell**, kiểm tra:
 
 ```powershell
 git --version
 ```
 
-Nếu chưa có Git, cài từ [Git for Windows](https://git-scm.com/download/win) hoặc dùng `winget` (nếu có):
+Nếu chưa có Git, cài từ [Git for Windows](https://git-scm.com/download/win) hoặc dùng `winget` nếu khả dụng:
 
 ```powershell
 winget install --id Git.Git -e
 ```
 
-Sau khi cài, **đóng và mở lại PowerShell** trước khi thử lại `git --version`. Chọn thư mục làm việc phù hợp rồi clone repo 
+Sau khi cài Git, đóng và mở lại PowerShell rồi kiểm tra `git --version`.
+
+### 2.3. Clone repository (cả Linux và Windows)
+
+Chọn thư mục làm việc, sau đó chạy trong Terminal hoặc PowerShell:
+
+```bash
+git clone https://github.com/OWNER/backdoor-learning-lab.git
+cd backdoor-learning-lab
+```
+
+Thay `OWNER` bằng tài khoản hoặc tổ chức GitHub. Nếu repository ở chế độ private, hãy đăng nhập bằng phương thức được GitHub hỗ trợ (ví dụ Git Credential Manager hoặc SSH); GitHub không chấp nhận mật khẩu tài khoản cho Git qua HTTPS.
 
 **Vì sao cần Git?** Nhóm cùng làm trên một nguồn code có lịch sử thay đổi. Git không tự lưu lại đầy đủ điều kiện thực nghiệm; việc đó còn cần config, run ID và logs.
 
 ## 3. Python và Virtual Environment
 
-### 3.1. Fedora: kiểm tra Python
+### 3.1. Linux: kiểm tra Python
 
 ```bash
 python3 --version
 python3 -m pip --version
 ```
 
-Nếu chưa có Python/pip:
+Nếu thiếu Python, pip hoặc module `venv`, cài gói tương ứng với **bản phân phối đang sử dụng**:
 
 ```bash
+# Ubuntu / Debian
+sudo apt update
+sudo apt install python3 python3-pip python3-venv
+
+# Fedora / RHEL (đã cấu hình dnf)
 sudo dnf install python3 python3-pip
+
+# Arch Linux
+sudo pacman -S python python-pip
 ```
 
-Tại thư mục gốc repo, tạo và kích hoạt môi trường:
+Trên một số bản phân phối, package `venv` hoặc tên trình thông dịch có thể khác; nếu `python3 -m venv` báo thiếu module, dùng trình quản lý gói của bản phân phối để cài phần còn thiếu.
+
+Tại thư mục gốc `backdoor-learning-lab`, tạo và kích hoạt môi trường:
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 python --version
-which python
+command -v python
 ```
 
-Đường dẫn từ `which python` nên trỏ đến `.../backdoor-learning-lab/.venv/bin/python`.
+Đường dẫn từ `command -v python` nên trỏ đến `.../backdoor-learning-lab/.venv/bin/python`.
 
-### 3.2. Windows 11: kiểm tra hoặc cài Python
+### 3.2. Windows: kiểm tra hoặc cài Python
 
 Trong **PowerShell**:
 
@@ -122,7 +144,7 @@ Sau khi kích hoạt, đường dẫn Python phải nằm trong `backdoor-learni
 
 Đối với các lệnh cài đặt/chạy Python ở những bước sau, thay `python` bằng `.\.venv\Scripts\python.exe` nếu chọn cách không kích hoạt. Tài liệu Python cũng mô tả tùy chọn điều chỉnh execution policy cho tài khoản, nhưng **không bắt buộc** để dùng `venv`.
 
-Nếu dùng **Command Prompt (cmd)** thay PowerShell, lệnh kích hoạt là `\.venv\Scripts\activate.bat` (viết đầy đủ từ thư mục gốc: `.venv\Scripts\activate.bat`).
+Nếu dùng **Command Prompt (cmd)** thay PowerShell, lệnh kích hoạt tại thư mục gốc repo là `.venv\Scripts\activate.bat`.
 
 ### 3.3. Vì sao cần `venv`?
 
@@ -130,9 +152,9 @@ Nếu dùng **Command Prompt (cmd)** thay PowerShell, lệnh kích hoạt là `\
 - Không cài package trực tiếp vào Python hệ thống.
 - Khi đổi máy, tạo lại `.venv` từ dependencies thay vì copy thư mục môi trường.
 
-**Lưu ý:** Không commit `.venv/`. Fedora dùng `.venv/bin/`, còn Windows dùng `.venv\Scripts\`; không copy một `.venv` giữa hai hệ điều hành.
+**Lưu ý:** Không commit `.venv/`. Linux dùng `.venv/bin/`, còn Windows dùng `.venv\Scripts\`; không copy một `.venv` giữa hai hệ điều hành.
 
-### 3.4. Cập nhật pip (cả Fedora và Windows, trong venv)
+### 3.4. Cập nhật pip (cả Linux và Windows, trong venv)
 
 ```bash
 python -m pip install --upgrade pip
@@ -144,14 +166,14 @@ python -m pip install --upgrade pip
 
 **Chỉ chọn một phương án ban đầu.** Cài CPU để kiểm tra tính hoạt động trước là lựa chọn đơn giản; GPU hữu ích cho huấn luyện nhưng không bắt buộc để setup.
 
-### 4.1. CPU — Fedora Linux
+### 4.1. CPU — Linux (Terminal)
 
 ```bash
 python -m pip install torch torchvision \
   --index-url https://download.pytorch.org/whl/cpu
 ```
 
-### 4.2. CPU — Windows 11 PowerShell
+### 4.2. CPU — Windows (PowerShell)
 
 > PowerShell **không** dùng dấu `\` ở cuối dòng để nối lệnh như Bash; hãy dùng một dòng:
 
@@ -173,7 +195,7 @@ Chạy lệnh trên trong Terminal hoặc PowerShell. Nếu báo không tìm th�
 
 Truy cập [PyTorch — Start Locally](https://pytorch.org/get-started/locally/), chọn:
 
-| Trường | Fedora | Windows 11 |
+| Trường | Linux | Windows |
 | --- | --- | --- |
 | OS | Linux | Windows |
 | Package | Pip | Pip |
@@ -186,7 +208,7 @@ Sau đó chạy **lệnh được trang chính thức cung cấp** trong `.venv`
 
 ## 5. Cài thư viện hỗ trợ
 
-**Fedora (Bash):**
+**Linux (Bash):**
 
 ```bash
 python -m pip install numpy pandas matplotlib \
@@ -213,7 +235,7 @@ Nếu cần notebook, cài thêm `python -m pip install jupyter`; không bắt b
 
 ## 6. Kiểm tra môi trường
 
-### 6.1. Smoke test — cùng một lệnh trên Fedora và Windows
+### 6.1. Smoke test — cùng một lệnh trên Linux và Windows
 
 ```bash
 python -c "import torch, torchvision; x = torch.randn(4, 3); y = x @ x.T; print('torch:', torch.__version__); print('torchvision:', torchvision.__version__); print('shape:', tuple(y.shape)); print('device:', y.device); print('CUDA available:', torch.cuda.is_available())"
@@ -229,7 +251,7 @@ python -c "import torch, torchvision; x = torch.randn(4, 3); y = x @ x.T; print(
 2. Cài extension **Python** của Microsoft (nếu chưa có).
 3. Mở Command Palette → **Python: Select Interpreter**.
 4. Chọn đường dẫn theo OS:
-   - Fedora: `.venv/bin/python`
+   - Linux: `.venv/bin/python`
    - Windows: `.venv\Scripts\python.exe`
 
 **Tại sao cần?** Tránh tình trạng Terminal cài thư viện vào `.venv` nhưng VS Code lại chạy một Python khác rồi báo `ModuleNotFoundError`.
@@ -290,7 +312,7 @@ Trước các thí nghiệm chính thức, ghi lại ít nhất:
 
 | Hiện tượng | Hướng xử lý |
 | --- | --- |
-| Fedora: `python3: command not found` | Kiểm tra cài Python bằng `dnf` |
+| Linux: `python3: command not found` | Cài Python bằng `apt`, `dnf`, `pacman` hoặc trình quản lý gói tương ứng |
 | Windows: `python`/`py` không nhận | Cài Python từ trang chính thức, mở lại PowerShell; kiểm tra PATH/App Execution Aliases nếu cần |
 | Windows: `Activate.ps1 cannot be loaded` | Dùng trực tiếp `.\.venv\Scripts\python.exe`; không bắt buộc bật script execution |
 | `No module named torch` | Kiểm tra interpreter/venv; `python -m pip show torch` |
@@ -298,6 +320,7 @@ Trước các thí nghiệm chính thức, ghi lại ít nhất:
 | VS Code báo thiếu package | Chọn đúng interpreter `.venv/bin/python` hoặc `.venv\Scripts\python.exe` |
 | `torch.cuda.is_available() == False` | Bình thường nếu cài CPU wheel; nếu mong CUDA, kiểm tra driver, wheel và `nvidia-smi` |
 | Hai máy cho số liệu khác | Kiểm tra split, seed, versions, config, GPU và các phép toán không tất định |
+
 
 ---
 
