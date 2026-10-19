@@ -2,7 +2,8 @@
 
 > **Research on Backdoor Attacks and Defenses in Machine Learning**
 
-**Backdoor Learning Lab** là không gian của tổ chức THIÊN ĐÌNH nhằm nghiên cứu và thực nghiệm về **backdoor attacks** và các phương pháp phòng thủ trong hệ thống học máy. Hướng ứng dụng khởi đầu là **mô hình học sâu phân loại ảnh** (*deep learning-based image classification*); tên dự án không giới hạn các hướng nghiên cứu mở rộng trong tương lai.
+**Backdoor Learning Lab** là không gian của tổ chức THIÊN ĐÌNH nhằm nghiên cứu và thực nghiệm về **backdoor attacks** và các phương pháp phòng thủ trong hệ thống học máy. 
+- Hướng ứng dụng khởi đầu là **mô hình học sâu phân loại ảnh** (*deep learning-based image classification*);
 
 ## Tổng quan
 
