@@ -1,286 +1,323 @@
+## Trước khi bắt đầu
 
-## 1. Mục tiêu và vai trò công cụ
-
-| Công cụ | Vai trò | Khi cần |
+| Công cụ | Dùng để làm gì? | Khi nào cần? |
 | --- | --- | --- |
-| Git | Clone, đồng bộ, review và truy vết code/config | Ngay khi bắt đầu nhóm |
-| Python | Chạy chương trình xử lý dữ liệu và huấn luyện mô hình | Trước khi viết pipeline |
-| `venv` | Cô lập packages của dự án, tránh ảnh hưởng Python hệ thống | Khi bắt đầu Python |
-| `pip` | Cài và quản lý packages trong môi trường ảo | Khi cài dependencies |
-| PyTorch / torchvision | Tensor, deep learning, phân loại ảnh | Trước E0 — Clean Baseline |
-| NumPy / pandas / Matplotlib | Xử lý dữ liệu, kết quả và biểu đồ | Theo nhu cầu |
-| pytest | Kiểm tra các thành phần code | Khi có tests |
-| NVIDIA/CUDA | Tăng tốc huấn luyện nếu có GPU và driver phù hợp | Tùy chọn |
+| Git | Đồng bộ và truy vết mã nguồn, cấu hình | Ngay khi làm việc nhóm |
+| Python | Chạy pipeline xử lý dữ liệu, huấn luyện và đánh giá | Trước khi viết code ML |
+| `venv` | Tách thư viện dự án khỏi Python hệ thống | Khi bắt đầu Python |
+| `pip` | Cài và quản lý thư viện | Khi setup dependencies |
+| PyTorch / torchvision | Huấn luyện mô hình và xử lý ảnh | Trước E0 |
+| Các thư viện phân tích | Tổng hợp số liệu, biểu đồ, kiểm thử | Theo nhu cầu |
 
-Sau setup, thành viên cần clone được repository, import được `torch`/`torchvision`, biết đang chạy CPU hay GPU và biết cách tái tạo môi trường theo cấu hình chung. **Smoke test thành công không có nghĩa đã huấn luyện hoặc đánh giá backdoor thành công.**
+Yêu cầu ban đầu: có quyền truy cập repository `backdoor-learning-lab`, kết nối Internet để cài package, và một phiên bản Python tương thích với bộ thư viện được nhóm thống nhất. **Không bắt buộc cài riêng Python 3.11 nếu máy đã có phiên bản phù hợp.**
 
-## 2. Tải repository về máy
+> Trong các lệnh bên dưới, thay `OWNER` bằng tài khoản hoặc tổ chức sở hữu GitHub repository. Với repo private, hãy xác thực GitHub bằng credential manager hoặc SSH phù hợp; không sử dụng mật khẩu tài khoản GitHub làm mật khẩu Git HTTPS.
 
-### 2.1. Linux (Terminal)
+---
+# Environment Setup
 
-Kiểm tra Git:
+**Backdoor Learning Lab · Developer & Experimental Environment Guide**
 
-```bash
-git --version
-```
+Tài liệu này giúp thành viên thiết lập môi trường cho các thí nghiệm **Clean Baseline → Backdoor Attack → Defense → Evaluation**. Không cần cài mọi thứ ngay trong giai đoạn Literature Review; hãy chuẩn bị môi trường trước khi bắt đầu triển khai E0.
 
-Nếu chưa có Git, dùng **một** lệnh phù hợp với bản phân phối:
+## Bạn đang dùng hệ điều hành nào?
 
-```bash
-# Ubuntu / Debian
-sudo apt update && sudo apt install git
+**Chọn một hướng dẫn bên dưới.** Liên kết sẽ đưa bạn thẳng đến các lệnh phù hợp; không cần làm cả bốn phiên bản.
 
-# Fedora / RHEL (đã cấu hình dnf)
-sudo dnf install git
+| Hệ điều hành | Bắt đầu |
+| --- | --- |
+| **Windows** — PowerShell | **[Hướng dẫn Windows](#windows-powershell)** |
+| **Ubuntu / Debian** | **[Hướng dẫn Ubuntu–Debian](#ubuntu-debian)** |
+| **Fedora** | **[Hướng dẫn Fedora](#fedora)** |
+| **Arch Linux** | **[Hướng dẫn Arch Linux](#arch-linux)** |
 
-# Arch Linux
-sudo pacman -S git
-```
+Nếu sử dụng bản phân phối Linux khác, hãy dùng phần tương ứng gần nhất và điều chỉnh lệnh cài package theo trình quản lý của hệ thống.
 
-### 2.2. Windows (PowerShell)
+**Sau khi hoàn thành hướng dẫn hệ điều hành**, tiếp tục chọn cách chạy PyTorch: **[CPU](#pytorch-cpu)** hoặc **[NVIDIA GPU](#pytorch-nvidia-gpu)**. Các bước kiểm tra và tái lập kết quả được dùng chung cho tất cả thành viên.
 
-Mở **Windows Terminal → PowerShell**, kiểm tra:
+---
+
+
+
+## Windows-PowerShell
+
+*Dành cho Windows 10/11 dùng PowerShell hoặc Windows Terminal.*
+
+### W1. Kiểm tra Git và Python
 
 ```powershell
 git --version
+python --version
+py --version
 ```
 
-Nếu chưa có Git, cài từ [Git for Windows](https://git-scm.com/download/win) hoặc dùng `winget` nếu khả dụng:
+Nếu chưa có Git, cài từ [Git for Windows](https://git-scm.com/download/win) hoặc dùng:
 
 ```powershell
 winget install --id Git.Git -e
 ```
 
-Sau khi cài Git, đóng và mở lại PowerShell rồi kiểm tra `git --version`.
+Nếu chưa có Python, cài qua [Python for Windows](https://www.python.org/downloads/windows/). Mở lại PowerShell sau khi cài rồi kiểm tra lại. Nếu `python` không hoạt động nhưng `py` hoạt động, có thể dùng `py` thay cho `python` khi tạo môi trường.
 
-### 2.3. Clone repository (cả Linux và Windows)
+### W2. Clone repository và tạo môi trường riêng
 
-Chọn thư mục làm việc, sau đó chạy trong Terminal hoặc PowerShell:
+```powershell
+git clone https://github.com/OWNER/backdoor-learning-lab.git
+cd backdoor-learning-lab
+
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+```
+
+Nếu lệnh `python -m venv .venv` không nhận Python, thử `py -m venv .venv`.
+
+**Nếu PowerShell chặn `Activate.ps1`:** Không cần đổi execution policy của toàn máy. Có thể gọi trực tiếp Python trong venv mà không kích hoạt:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+```
+
+Với cách này, ở những lệnh tiếp theo hãy thay `python` bằng `.\.venv\Scripts\python.exe`.
+
+### W3. Xác nhận đúng Python của dự án
+
+```powershell
+(Get-Command python).Source
+```
+
+Nếu đã kích hoạt venv, đường dẫn phải nằm trong `backdoor-learning-lab\.venv\Scripts\python.exe`.
+
+**Tiếp theo:** [Cài PyTorch CPU](#pytorch-cpu) · [Cài PyTorch NVIDIA GPU](#pytorch-nvidia-gpu)
+
+[↑ Chọn lại hệ điều hành](#bạn-đang-dùng-hệ-điều-hành-nào)
+
+---
+
+## Ubuntu-Debian
+
+*Dành cho Ubuntu, Debian và các bản phân phối tương thích APT.*
+
+### U1. Cài Git, Python, pip và venv nếu còn thiếu
+
+```bash
+git --version
+python3 --version
+
+sudo apt update
+sudo apt install -y git python3 python3-pip python3-venv
+```
+
+Nếu các công cụ đã có và hoạt động, không cần cài lại. Gói `python3-venv` giúp tạo môi trường ảo trên các bản phân phối dùng APT.
+
+### U2. Clone repository và tạo môi trường riêng
 
 ```bash
 git clone https://github.com/OWNER/backdoor-learning-lab.git
 cd backdoor-learning-lab
-```
 
-Thay `OWNER` bằng tài khoản hoặc tổ chức GitHub. Nếu repository ở chế độ private, hãy đăng nhập bằng phương thức được GitHub hỗ trợ (ví dụ Git Credential Manager hoặc SSH); GitHub không chấp nhận mật khẩu tài khoản cho Git qua HTTPS.
-
-**Vì sao cần Git?** Nhóm cùng làm trên một nguồn code có lịch sử thay đổi. Git không tự lưu lại đầy đủ điều kiện thực nghiệm; việc đó còn cần config, run ID và logs.
-
-## 3. Python và Virtual Environment
-
-### 3.1. Linux: kiểm tra Python
-
-```bash
-python3 --version
-python3 -m pip --version
-```
-
-Nếu thiếu Python, pip hoặc module `venv`, cài gói tương ứng với **bản phân phối đang sử dụng**:
-
-```bash
-# Ubuntu / Debian
-sudo apt update
-sudo apt install python3 python3-pip python3-venv
-
-# Fedora / RHEL (đã cấu hình dnf)
-sudo dnf install python3 python3-pip
-
-# Arch Linux
-sudo pacman -S python python-pip
-```
-
-Trên một số bản phân phối, package `venv` hoặc tên trình thông dịch có thể khác; nếu `python3 -m venv` báo thiếu module, dùng trình quản lý gói của bản phân phối để cài phần còn thiếu.
-
-Tại thư mục gốc `backdoor-learning-lab`, tạo và kích hoạt môi trường:
-
-```bash
 python3 -m venv .venv
 source .venv/bin/activate
-python --version
-command -v python
-```
-
-Đường dẫn từ `command -v python` nên trỏ đến `.../backdoor-learning-lab/.venv/bin/python`.
-
-### 3.2. Windows: kiểm tra hoặc cài Python
-
-Trong **PowerShell**:
-
-```powershell
-python --version
-py --version
-```
-
-Nếu chưa có Python, cài từ [Python for Windows](https://www.python.org/downloads/windows/) (Python Install Manager) rồi mở lại PowerShell. Trên Windows, Python **không được cài sẵn mặc định**. Nếu đã có phiên bản tương thích với PyTorch và các thư viện dự án, **không cần cài thêm Python 3.11**.
-
-Kiểm tra pip:
-
-```powershell
-python -m pip --version
-```
-
-Tại thư mục gốc repo, tạo môi trường:
-
-```powershell
-python -m venv .venv
-```
-
-Kích hoạt bằng PowerShell:
-
-```powershell
-.\.venv\Scripts\Activate.ps1
-python --version
-(Get-Command python).Source
-```
-
-Sau khi kích hoạt, đường dẫn Python phải nằm trong `backdoor-learning-lab\.venv\Scripts\python.exe`.
-
-**Nếu PowerShell chặn `Activate.ps1`:** Không cần thay đổi chính sách bảo mật của máy. Có thể bỏ qua bước kích hoạt và gọi trực tiếp Python trong môi trường:
-
-```powershell
-.\.venv\Scripts\python.exe -m pip --version
-.\.venv\Scripts\python.exe --version
-```
-
-Đối với các lệnh cài đặt/chạy Python ở những bước sau, thay `python` bằng `.\.venv\Scripts\python.exe` nếu chọn cách không kích hoạt. Tài liệu Python cũng mô tả tùy chọn điều chỉnh execution policy cho tài khoản, nhưng **không bắt buộc** để dùng `venv`.
-
-Nếu dùng **Command Prompt (cmd)** thay PowerShell, lệnh kích hoạt tại thư mục gốc repo là `.venv\Scripts\activate.bat`.
-
-### 3.3. Vì sao cần `venv`?
-
-- Mỗi dự án có bộ package riêng, tránh xung đột phiên bản.
-- Không cài package trực tiếp vào Python hệ thống.
-- Khi đổi máy, tạo lại `.venv` từ dependencies thay vì copy thư mục môi trường.
-
-**Lưu ý:** Không commit `.venv/`. Linux dùng `.venv/bin/`, còn Windows dùng `.venv\Scripts\`; không copy một `.venv` giữa hai hệ điều hành.
-
-### 3.4. Cập nhật pip (cả Linux và Windows, trong venv)
-
-```bash
 python -m pip install --upgrade pip
 ```
 
-`pip` là công cụ cài package; nâng cấp pip không đồng nghĩa nâng cấp Python. Nếu Windows không kích hoạt venv, dùng đường dẫn `.\.venv\Scripts\python.exe` như phần trên.
-
-## 4. Cài PyTorch: chọn CPU hoặc NVIDIA GPU
-
-**Chỉ chọn một phương án ban đầu.** Cài CPU để kiểm tra tính hoạt động trước là lựa chọn đơn giản; GPU hữu ích cho huấn luyện nhưng không bắt buộc để setup.
-
-### 4.1. CPU — Linux (Terminal)
+### U3. Xác nhận đúng Python của dự án
 
 ```bash
-python -m pip install torch torchvision \
-  --index-url https://download.pytorch.org/whl/cpu
+command -v python
 ```
 
-### 4.2. CPU — Windows (PowerShell)
+Kết quả nên trỏ về `.../backdoor-learning-lab/.venv/bin/python`.
 
-> PowerShell **không** dùng dấu `\` ở cuối dòng để nối lệnh như Bash; hãy dùng một dòng:
+**Tiếp theo:** [Cài PyTorch CPU](#pytorch-cpu) · [Cài PyTorch NVIDIA GPU](#pytorch-nvidia-gpu)
 
-```powershell
+[↑ Chọn lại hệ điều hành](#bạn-đang-dùng-hệ-điều-hành-nào)
+
+---
+
+## Fedora
+
+*Dành cho Fedora và các môi trường Linux sử dụng DNF tương thích.*
+
+### F1. Cài Git, Python và pip nếu còn thiếu
+
+```bash
+git --version
+python3 --version
+
+sudo dnf install git python3 python3-pip
+```
+
+Fedora thường đã có Python. Không nên cài packages của dự án trực tiếp vào Python hệ thống.
+
+### F2. Clone repository và tạo môi trường riêng
+
+```bash
+git clone https://github.com/OWNER/backdoor-learning-lab.git
+cd backdoor-learning-lab
+
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+```
+
+### F3. Xác nhận đúng Python của dự án
+
+```bash
+command -v python
+```
+
+Kết quả nên trỏ về `.../backdoor-learning-lab/.venv/bin/python`.
+
+**Tiếp theo:** [Cài PyTorch CPU](#pytorch-cpu) · [Cài PyTorch NVIDIA GPU](#pytorch-nvidia-gpu)
+
+[↑ Chọn lại hệ điều hành](#bạn-đang-dùng-hệ-điều-hành-nào)
+
+---
+
+## Arch-Linux
+
+*Dành cho Arch Linux và các bản phân phối tương thích pacman.*
+
+### A1. Cài Git, Python và pip nếu còn thiếu
+
+```bash
+git --version
+python --version
+
+sudo pacman -S --needed git python python-pip
+```
+
+### A2. Clone repository và tạo môi trường riêng
+
+```bash
+git clone https://github.com/OWNER/backdoor-learning-lab.git
+cd backdoor-learning-lab
+
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+```
+
+### A3. Xác nhận đúng Python của dự án
+
+```bash
+command -v python
+```
+
+Kết quả nên trỏ về `.../backdoor-learning-lab/.venv/bin/python`.
+
+**Tiếp theo:** [Cài PyTorch CPU](#pytorch-cpu) · [Cài PyTorch NVIDIA GPU](#pytorch-nvidia-gpu)
+
+[↑ Chọn lại hệ điều hành](#bạn-đang-dùng-hệ-điều-hành-nào)
+
+---
+
+## Chọn nền tảng tính toán cho PyTorch
+
+Bạn muốn chạy mô hình bằng gì?
+
+| Phương án | Phù hợp khi | Hướng dẫn |
+| --- | --- | --- |
+| **CPU** | Kiểm tra cài đặt, thử pipeline hoặc chưa có NVIDIA GPU phù hợp | [Cài CPU](#pytorch-cpu) |
+| **NVIDIA GPU** | Cần tăng tốc huấn luyện và đã có driver tương thích | [Cài GPU](#pytorch-nvidia-gpu) |
+
+**Chỉ chọn một phương án ban đầu.** Khi đã khóa cấu hình cho thí nghiệm chính thức, cần cố định phiên bản thư viện và ghi lại cách cài tương ứng.
+
+## PyTorch-CPU
+
+Cài phiên bản CPU trong môi trường ảo đã tạo. Lệnh dưới đây dùng được trong **Linux Terminal và Windows PowerShell** vì viết trên một dòng:
+
+```text
 python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
 ```
 
-Các lệnh này cài `torch` (tensor, autograd, huấn luyện) và `torchvision` (dataset, image transforms, model). Khi nhóm khóa phiên bản thí nghiệm, cần cài **phiên bản được chỉ định**, thay vì tự động lấy bản mới nhất.
+`torch` cung cấp tensor, tự động tính gradient và công cụ huấn luyện. `torchvision` cung cấp dữ liệu, image transforms và một số mô hình Computer Vision.
 
-### 4.3. NVIDIA GPU — áp dụng cho cả hai OS
+**Tiếp theo:** [Cài thư viện hỗ trợ](#cài-thư-viện-hỗ-trợ)
 
-Kiểm tra GPU và driver:
+## PyTorch-NVIDIA-GPU
+
+Trước tiên kiểm tra driver NVIDIA trong Terminal hoặc PowerShell:
 
 ```text
 nvidia-smi
 ```
 
-Chạy lệnh trên trong Terminal hoặc PowerShell. Nếu báo không tìm thấy lệnh, chưa thể kết luận máy không có NVIDIA GPU; có thể chưa cài hoặc driver chưa hoạt động.
+Nếu không nhận lệnh, cần kiểm tra driver trước; chưa thể kết luận máy không có GPU. Không tự thay đổi driver nếu hệ thống hiện chưa ổn định.
 
-Truy cập [PyTorch — Start Locally](https://pytorch.org/get-started/locally/), chọn:
+Mở **[PyTorch — Start Locally](https://pytorch.org/get-started/locally/)**, chọn OS tương ứng, `Pip`, `Python` và CUDA tương thích phần cứng/driver, rồi chạy **lệnh do trang chính thức cung cấp** trong `.venv`.
 
-| Trường | Linux | Windows |
-| --- | --- | --- |
-| OS | Linux | Windows |
-| Package | Pip | Pip |
-| Language | Python | Python |
-| Compute Platform | CUDA tương thích driver/GPU | CUDA tương thích driver/GPU |
+Không chép tùy tiện URL wheel CUDA từ máy khác. Thông thường không cần cài toàn bộ CUDA Toolkit hệ thống để dùng PyTorch wheel dựng sẵn, nhưng cần driver NVIDIA phù hợp.
 
-Sau đó chạy **lệnh được trang chính thức cung cấp** trong `.venv`. Không tự chọn một CUDA index bất kỳ và không cài wheel CPU/CUDA chồng lên nhau mà không kiểm soát phiên bản.
+**Tiếp theo:** [Cài thư viện hỗ trợ](#cài-thư-viện-hỗ-trợ)
 
-**Vì sao không bắt buộc CUDA?** CUDA giúp tăng tốc khi có NVIDIA GPU tương thích, nhưng tính khả thi ban đầu có thể kiểm tra bằng CPU. Các thí nghiệm nặng có thể chạy trên máy GPU khác hoặc dịch vụ cloud. Không nhất thiết phải cài toàn bộ CUDA Toolkit hệ thống để dùng PyTorch wheel dựng sẵn; cần driver tương thích theo hướng dẫn chính thức.
+---
 
-## 5. Cài thư viện hỗ trợ
+## Cài thư viện hỗ trợ
 
-**Linux (Bash):**
+Sau khi cài PyTorch, chạy **trên Linux hoặc PowerShell** (môi trường ảo đang hoạt động):
 
-```bash
-python -m pip install numpy pandas matplotlib \
-  scikit-learn pyyaml tqdm pytest
-```
-
-**Windows (PowerShell):**
-
-```powershell
+```text
 python -m pip install numpy pandas matplotlib scikit-learn pyyaml tqdm pytest
 ```
 
-| Package | Vai trò trong nghiên cứu |
+| Package | Vai trò |
 | --- | --- |
 | `numpy` | Tính toán trên mảng |
 | `pandas` | Tổng hợp bảng kết quả |
 | `matplotlib` | Vẽ biểu đồ loss, ACC, ASR |
-| `scikit-learn` | Tiện ích phân tích và đo lường |
-| `pyyaml` | Đọc file cấu hình YAML |
-| `tqdm` | Hiển thị tiến độ huấn luyện |
-| `pytest` | Viết và chạy unit tests |
+| `scikit-learn` | Hàm hỗ trợ đánh giá và phân tích |
+| `pyyaml` | Đọc cấu hình YAML |
+| `tqdm` | Hiển thị tiến độ xử lý và huấn luyện |
+| `pytest` | Viết và chạy kiểm thử |
 
-Nếu cần notebook, cài thêm `python -m pip install jupyter`; không bắt buộc trong giai đoạn đầu. Chưa cần cài mọi thư viện attack/defense khi nhóm chưa chốt phương pháp.
+Notebook là lựa chọn, không bắt buộc: `python -m pip install jupyter`. Chưa cần cài tất cả thư viện cho attack/defense nếu nhóm chưa chọn phương pháp.
 
-## 6. Kiểm tra môi trường
+## Kiểm tra cài đặt
 
-### 6.1. Smoke test — cùng một lệnh trên Linux và Windows
+Chạy trong môi trường ảo (Linux Terminal hoặc PowerShell):
 
-```bash
+```text
 python -c "import torch, torchvision; x = torch.randn(4, 3); y = x @ x.T; print('torch:', torch.__version__); print('torchvision:', torchvision.__version__); print('shape:', tuple(y.shape)); print('device:', y.device); print('CUDA available:', torch.cuda.is_available())"
 ```
 
-**Đạt:** không báo lỗi import, in được phiên bản, `shape: (4, 4)` và device. `CUDA available: False` là **bình thường khi dùng bản CPU**.
+**Kết quả đạt:** không báo lỗi import, có phiên bản thư viện và `shape: (4, 4)`. `CUDA available: False` là bình thường nếu chọn bản CPU. Đây chỉ là *smoke test*, chưa chứng minh mô hình được huấn luyện đúng.
 
-**Chưa đạt nghĩa gì?** Lệnh này chỉ xác nhận cài đặt cơ bản. Nó không chứng minh model huấn luyện đúng hoặc kết quả backdoor tái lập được.
+### Chọn interpreter trong VS Code
 
-### 6.2. Chọn môi trường Python trong VS Code
-
-1. Mở thư mục `backdoor-learning-lab` trong VS Code.
-2. Cài extension **Python** của Microsoft (nếu chưa có).
+1. Mở thư mục `backdoor-learning-lab`.
+2. Cài extension **Python** của Microsoft nếu chưa có.
 3. Mở Command Palette → **Python: Select Interpreter**.
-4. Chọn đường dẫn theo OS:
-   - Linux: `.venv/bin/python`
-   - Windows: `.venv\Scripts\python.exe`
+4. Chọn `.venv/bin/python` trên Linux hoặc `.venv\Scripts\python.exe` trên Windows.
 
-**Tại sao cần?** Tránh tình trạng Terminal cài thư viện vào `.venv` nhưng VS Code lại chạy một Python khác rồi báo `ModuleNotFoundError`.
+Làm vậy để VS Code dùng đúng môi trường đã cài package.
 
-## 7. Chia sẻ và cố định dependencies
+## Đồng bộ môi trường trong nhóm
 
-Khi nhóm đã kiểm tra stack và chuẩn bị khóa baseline:
+Khi nhóm đã xác minh và quyết định phiên bản baseline, lưu lại dependencies:
 
-```bash
+```text
 python -m pip freeze > requirements.txt
 ```
 
-Commit file cùng cấu hình liên quan:
+Commit file sau khi review:
 
-```bash
+```text
 git add requirements.txt
 git commit -m "chore: record experiment dependencies"
 git push
 ```
 
-Trên máy khác, tạo `.venv` rồi cài:
+Máy khác có thể tạo lại `.venv` và cài từ danh sách:
 
-```bash
+```text
 python -m pip install -r requirements.txt
 ```
 
-**Quan trọng:** File `requirements.txt` được xuất từ một hệ điều hành **không bảo đảm** cài nguyên vẹn trên hệ điều hành khác, nhất là với packages phụ thuộc OS, CUDA/CPU wheels. Nhóm phải thống nhất những phiên bản tương thích và ghi rõ trong repo: Python version, OS, nguồn PyTorch wheel, GPU/driver và các bước cài đặc thù. Không tự ghi đè `requirements.txt` chung bằng `pip freeze` từ máy cá nhân khi đã khóa.
+**Lưu ý về Windows ↔ Linux:** `requirements.txt` từ một máy không bảo đảm mọi wheel đều tương thích trên máy khác, đặc biệt khi PyTorch dùng CPU hoặc CUDA wheel khác nhau. Nhóm cần ghi rõ phiên bản Python, PyTorch, nền tảng, GPU/driver và nguồn cài PyTorch trong repo. Không ghi đè `requirements.txt` đã khóa chỉ vì `pip freeze` trên máy cá nhân cho kết quả khác.
 
-### `.gitignore` trong main repository
+Nên thêm vào `.gitignore` của main repository:
 
 ```gitignore
 .venv/
@@ -292,42 +329,37 @@ __pycache__/
 /outputs/
 ```
 
-Giữ mã nguồn, configs và kết quả tổng hợp có ý nghĩa trong Git; dataset thô, checkpoint lớn và log tạm cần quản lý riêng. **Không** commit `.env` chứa secrets.
+`.venv` là môi trường cục bộ; **không copy nó giữa Windows và Linux**. Tránh commit dữ liệu thô, checkpoints lớn, logs tạm và secrets. Dùng Git để lưu mã nguồn, configs và kết quả tổng hợp phù hợp.
 
-## 8. Ghi nhận cho từng lần chạy E0–E3
+## Ghi nhận điều kiện chạy thí nghiệm E0–E3
 
-Trước các thí nghiệm chính thức, ghi lại ít nhất:
+Mỗi lần chạy chính thức cần ghi lại tối thiểu:
 
-- Git commit, run ID, timestamp và người chạy.
-- OS, Python/PyTorch/torchvision versions; CPU/GPU, driver và CUDA wheel nếu liên quan.
+- Git commit, run ID và thời điểm chạy.
+- OS, Python/PyTorch/torchvision versions, CPU/GPU, driver và CUDA wheel nếu có.
 - Dataset/version/splits, preprocessing, model và checkpoint đầu vào.
-- Seed, optimizer, learning rate, batch size, epochs và các config khác.
-- Attack: trigger, target label, poisoning ratio và quy tắc đánh giá.
-- Defense: dữ liệu được phép sử dụng, thiết lập và điều kiện so sánh.
-- ACC, ASR, các phép đo khác, đường dẫn logs và artifact.
+- Random seed, optimizer, learning rate, batch size, epochs.
+- Thông số attack (trigger, target class, poisoning ratio) và defense.
+- ACC, ASR, logs và đường dẫn artifact liên quan.
 
-**Lý do:** Nhóm phải truy vết được các số liệu trong báo cáo về đúng lần chạy và cấu hình. Cùng seed/version vẫn có thể có chênh lệch vì thiết bị hoặc phép tính không tất định.
+Các thông tin này giúp truy vết số liệu trong báo cáo. Cùng seed và phiên bản chưa chắc bảo đảm kết quả giống hệt giữa các GPU, môi trường và phép toán không tất định.
 
-## 9. Lỗi thường gặp
+## Lỗi thường gặp
 
-| Hiện tượng | Hướng xử lý |
+| Vấn đề | Cách xử lý |
 | --- | --- |
-| Linux: `python3: command not found` | Cài Python bằng `apt`, `dnf`, `pacman` hoặc trình quản lý gói tương ứng |
-| Windows: `python`/`py` không nhận | Cài Python từ trang chính thức, mở lại PowerShell; kiểm tra PATH/App Execution Aliases nếu cần |
-| Windows: `Activate.ps1 cannot be loaded` | Dùng trực tiếp `.\.venv\Scripts\python.exe`; không bắt buộc bật script execution |
-| `No module named torch` | Kiểm tra interpreter/venv; `python -m pip show torch` |
-| Windows chạy lệnh Bash có `\` và lỗi | Chạy bản PowerShell một dòng tương ứng |
-| VS Code báo thiếu package | Chọn đúng interpreter `.venv/bin/python` hoặc `.venv\Scripts\python.exe` |
-| `torch.cuda.is_available() == False` | Bình thường nếu cài CPU wheel; nếu mong CUDA, kiểm tra driver, wheel và `nvidia-smi` |
-| Hai máy cho số liệu khác | Kiểm tra split, seed, versions, config, GPU và các phép toán không tất định |
+| Windows không nhận `python` hoặc `py` | Kiểm tra cài đặt, mở lại PowerShell, PATH/App Execution Aliases |
+| PowerShell chặn `Activate.ps1` | Gọi trực tiếp `.\.venv\Scripts\python.exe` như hướng dẫn Windows |
+| Linux báo thiếu module `venv` | Cài gói venv tương ứng của bản phân phối |
+| `No module named torch` | Kiểm tra đúng venv/interpreter và `python -m pip show torch` |
+| `torch.cuda.is_available()` là `False` | Bình thường với CPU wheel; nếu dùng GPU, kiểm tra driver và wheel |
+| VS Code không nhận packages | Chọn lại Python interpreter trong `.venv` |
+| Hai máy có số liệu khác nhau | Kiểm tra dataset split, seed, config, versions, phần cứng |
 
-
----
-
-## Tài liệu tham khảo chính thức
+## Tài liệu chính thức
 
 - [PyTorch — Start Locally](https://pytorch.org/get-started/locally/)
+- [Python — Virtual Environments](https://docs.python.org/3/library/venv.html)
 - [Python — Using Python on Windows](https://docs.python.org/3/using/windows.html)
-- [Python — venv](https://docs.python.org/3/library/venv.html)
 - [PyTorch — Reproducibility](https://docs.pytorch.org/docs/stable/notes/randomness.html)
 - [Git for Windows](https://git-scm.com/download/win)
